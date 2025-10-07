@@ -13,24 +13,47 @@ export function SongRequestForm() {
   const [artist, setArtist] = useState("")
   const [isLoading, setIsLoading] = useState(false)
   const [isSubmitted, setIsSubmitted] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
+    setError(null)
 
-    // Simulate submission - replace with actual API call
-    await new Promise((resolve) => setTimeout(resolve, 1500))
+    try {
+      const response = await fetch("https://beatdrop-backend.onrender.com/api/songs/request", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          "song_name":songName,
+          "artist_name":artist,
+        }),
+      })
 
-    console.log("[v0] Song request submitted:", { songName, artist })
-    setIsLoading(false)
-    setIsSubmitted(true)
+      if (!response.ok) {
+        throw new Error(`Failed to submit request: ${response.status}`)
+      }
 
-    // Reset form after 3 seconds
-    setTimeout(() => {
-      setIsSubmitted(false)
-      setSongName("")
-      setArtist("")
-    }, 3000)
+      const result = await response.json()
+      console.log("Song request submitted successfully:", result)
+      
+      setIsLoading(false)
+      setIsSubmitted(true)
+
+      // Reset form after 3 seconds
+      setTimeout(() => {
+        setIsSubmitted(false)
+        setSongName("")
+        setArtist("")
+      }, 3000)
+
+    } catch (err) {
+      console.error("Error submitting song request:", err)
+      setError(err instanceof Error ? err.message : "Failed to submit request")
+      setIsLoading(false)
+    }
   }
 
   if (isSubmitted) {
@@ -100,6 +123,12 @@ export function SongRequestForm() {
               />
             </div>
           </div>
+
+          {error && (
+            <div className="p-3 text-sm text-red-500 bg-red-50 border border-red-200 rounded-md">
+              {error}
+            </div>
+          )}
 
           <Button type="submit" className="w-full h-11 text-base font-semibold" disabled={isLoading}>
             {isLoading ? "Submitting..." : "Submit Request"}
