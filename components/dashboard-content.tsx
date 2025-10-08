@@ -145,7 +145,7 @@ useEffect(() => {
   // Check authentication first
   const token = localStorage.getItem("access_token")
   if (!token) {
-    router.push("/login")
+    router.push("/")
     return
   }
 
